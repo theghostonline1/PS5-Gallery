@@ -1,0 +1,9 @@
+.DS_Store
+.build/
+/build/
+/Helpers/
+node_modules/
+desktop/build/
+desktop/dist/
+desktop/native/build/
+desktop/src/windows.node

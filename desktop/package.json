@@ -1,0 +1,106 @@
+{
+  "name": "ps5-gallery",
+  "productName": "PS5 Gallery",
+  "version": "1.1.0",
+  "description": "Look at, save and share your PS5's screenshots and video clips.",
+  "author": "theghostonline",
+  "license": "GPL-3.0-or-later",
+  "homepage": "https://github.com/theghostonline1/PS5-Gallery",
+  "type": "module",
+  "main": "src/main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test --test-timeout=60000 test/*.test.mjs",
+    "native": "cd native && node-gyp rebuild --release --target=45.8.3 --dist-url=https://electronjs.org/headers && node -e \"fs.copyFileSync('build/Release/windows.node','../src/windows.node')\"",
+    "pack": "electron-builder --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.3",
+    "electron-builder": "26.18.0",
+    "node-gyp": "13.2.0"
+  },
+  "build": {
+    "appId": "dev.theghostonline.ps5gallery",
+    "productName": "PS5 Gallery",
+    "copyright": "Copyright (C) 2026 theghostonline",
+    "asar": false,
+    "npmRebuild": false,
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "electronLanguages": [
+      "en-US"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "icons"
+    },
+    "extraFiles": [
+      {
+        "from": "../LICENSE",
+        "to": "LICENSE"
+      },
+      {
+        "from": "../THIRD_PARTY_NOTICES.md",
+        "to": "THIRD_PARTY_NOTICES.md"
+      },
+      {
+        "from": "../licenses",
+        "to": "licenses"
+      }
+    ],
+    "win": {
+      "artifactName": "PS5-Gallery-Windows.${ext}",
+      "target": [
+        "nsis",
+        "zip"
+      ],
+      "icon": "icons/icon.ico",
+      "extraResources": [
+        {
+          "from": "build/win32/ffmpeg.exe",
+          "to": "ffmpeg.exe"
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "artifactName": "PS5-Gallery-Windows-Setup.${ext}",
+      "deleteAppDataOnUninstall": true
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "icon": "icons",
+      "category": "AudioVideo",
+      "synopsis": "PS5 screenshots and clips",
+      "description": "Look at, save and share your PS5's screenshots and video clips.",
+      "maintainer": "theghostonline <276072810+theghostonline1@users.noreply.github.com>",
+      "vendor": "theghostonline",
+      "executableName": "ps5-gallery",
+      "extraResources": [
+        {
+          "from": "build/linux/ffmpeg",
+          "to": "ffmpeg"
+        }
+      ],
+      "desktop": {
+        "entry": {
+          "Name": "PS5 Gallery",
+          "StartupWMClass": "PS5 Gallery"
+        }
+      }
+    },
+    "appImage": {
+      "artifactName": "PS5-Gallery-Linux.${ext}"
+    },
+    "deb": {
+      "artifactName": "PS5-Gallery-Linux.${ext}"
+    }
+  }
+}

@@ -1,0 +1,117 @@
+name: Build
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  standin:
+    name: Made-up PS5
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg
+      - run: node tools/make_standin.mjs standin
+      - uses: actions/upload-artifact@v5
+        with: { name: standin, path: standin, retention-days: 3 }
+
+  converter:
+    name: Converter for ${{ matrix.os }}
+    runs-on: ubuntu-22.04
+    strategy:
+      matrix: { os: [linux, windows] }
+    steps:
+      - uses: actions/checkout@v5
+      - id: kept
+        uses: actions/cache@v4
+        with: { path: out, key: "converter-${{ matrix.os }}-${{ hashFiles('tools/build-ffmpeg-desktop.sh') }}" }
+      - if: steps.kept.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq nasm cmake ${{ matrix.os == 'windows' && 'g++-mingw-w64-x86-64-posix' || '' }}
+          tools/build-ffmpeg-desktop.sh ${{ matrix.os }} out
+      - uses: actions/upload-artifact@v5
+        with: { name: "converter-${{ matrix.os }}", path: out, retention-days: 3 }
+
+  desktop:
+    name: ${{ matrix.name }}
+    needs: [standin, converter]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Windows, os: windows, runner: windows-2025, dir: win32 }
+          - { name: Linux, os: linux, runner: ubuntu-22.04, dir: linux }
+    defaults: { run: { working-directory: desktop, shell: bash } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm, cache-dependency-path: desktop/package-lock.json }
+      - uses: actions/download-artifact@v5
+        with: { name: standin, path: standin }
+      - uses: actions/download-artifact@v5
+        with: { name: "converter-${{ matrix.os }}", path: "desktop/build/${{ matrix.dir }}" }
+      - run: npm ci --no-fund --no-audit
+      - if: runner.os == 'Windows'
+        run: npm run native
+      - name: Tools for the tests
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then choco install ffmpeg -y --no-progress | tail -1; else sudo apt-get update -q; sudo apt-get install -yq ffmpeg xvfb xclip; chmod +x build/linux/ffmpeg; fi
+          echo "PS5_ROOT=$(node -p 'require("path").resolve("../standin")')" >> "$GITHUB_ENV"
+          echo "TOOL=$(node -p 'require("path").resolve("build/${{ matrix.dir }}/ffmpeg${{ matrix.os == 'windows' && '.exe' || '' }}")')" >> "$GITHUB_ENV"
+      - run: npm test
+      - run: npx electron-builder --publish never
+      - name: Use the finished app
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then
+            AFTER_COPY='powershell -NoProfile -Command "$f = Get-Clipboard -Format FileDropList; $f.FullName; if ($f.Count -ne 1) { exit 1 }"' node test/window.mjs shots "dist/win-unpacked/PS5 Gallery.exe"
+          else
+            AFTER_COPY='xclip -selection clipboard -t text/uri-list -o | grep ^file:///' xvfb-run -a -s "-screen 0 1400x1000x24" node test/window.mjs shots dist/linux-unpacked/ps5-gallery --no-sandbox
+          fi
+      - if: always()
+        uses: actions/upload-artifact@v5
+        with: { name: "shots-${{ matrix.os }}", path: desktop/shots, retention-days: 3 }
+      - uses: actions/upload-artifact@v5
+        with:
+          name: PS5-Gallery-${{ matrix.name }}
+          path: |
+            desktop/dist/*.exe
+            desktop/dist/*.zip
+            desktop/dist/*.AppImage
+            desktop/dist/*.deb
+
+  mac:
+    name: Mac
+    needs: standin
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with: { name: standin, path: standin }
+      - id: kept
+        uses: actions/cache@v4
+        with: { path: Helpers, key: "converter-mac-${{ hashFiles('tools/build-ffmpeg.sh') }}" }
+      - if: steps.kept.outputs.cache-hit != 'true'
+        run: |
+          brew install nasm
+          curl -sSfLO https://ffmpeg.org/releases/ffmpeg-8.1.1.tar.xz
+          tools/build-ffmpeg.sh ffmpeg-8.1.1.tar.xz
+      - name: Tests, each with a minute and a half at most
+        run: |
+          export PS5_ROOT="$PWD/standin"; bad=
+          swift build --build-tests 2>&1 | tail -1
+          for t in $(grep -oE "func test[A-Za-z0-9]+" Tests/GalleryCoreTests/CoreTests.swift | cut -c6-); do
+            if perl -e 'alarm 90; exec @ARGV' swift test --skip-build --filter "CoreTests/$t\$" >log 2>&1; then echo "ok    $t"; else echo "FAILED $t"; grep error: log || true; bad=1; fi
+          done
+          [ -z "$bad" ]
+      - run: ./build-app.sh
+      - uses: actions/upload-artifact@v5
+        with: { name: PS5-Gallery-Mac, path: build/PS5-Gallery-macOS.zip }

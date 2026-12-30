@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src gallery:; media-src gallery:; style-src gallery: 'unsafe-inline'; script-src gallery:">
+<title>PS5 Gallery</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="bar">
+  <button id="back" class="icon" title="Back" hidden><svg><use href="#i-left"/></svg></button>
+  <div id="title"><h1></h1><p aria-live="polite"></p></div>
+  <div id="kinds" class="segments" role="radiogroup" aria-label="Show">
+    <button role="radio" data-kind="all">All</button><button role="radio" data-kind="photo">Photos</button><button role="radio" data-kind="video">Videos</button>
+  </div>
+  <button id="game" class="menu"><span></span><svg><use href="#i-down"/></svg></button>
+  <label id="find"><svg><use href="#i-find"/></svg><input type="search" placeholder="Search" aria-label="Search by game" spellcheck="false"></label>
+  <button id="format" class="menu" title="How shared, saved and copied files are made"><span></span><svg><use href="#i-down"/></svg></button>
+  <button id="save" class="icon" title="Save (Ctrl+S)"><svg><use href="#i-save"/></svg></button>
+  <button id="share" class="icon" title="Share"><svg><use href="#i-share"/></svg></button>
+  <button id="settings" class="icon" title="Settings (Ctrl+,)"><svg><use href="#i-gear"/></svg></button>
+</header>
+<div id="offline" class="strip" hidden><span></span><button data-do="settings">Address…</button><button data-do="refresh">Try again</button></div>
+<div id="news" class="strip" hidden><span></span><button data-do="news">Get it</button></div>
+<main id="grid" tabindex="0" role="listbox" aria-multiselectable="true" aria-label="Captures"></main>
+<section id="empty" hidden></section>
+<section id="viewer" hidden></section>
+<div id="bubble" role="status" hidden></div>
+
+<dialog id="sheet">
+  <form method="dialog">
+    <h2>Settings</h2>
+    <label for="address">PS5 address</label>
+    <div class="row"><input id="address" type="text" placeholder="192.168.0.10" spellcheck="false" autocomplete="off"><button type="button" id="connect">Connect</button></div>
+    <p class="hint">The address your PS5's FTP server shows when it starts.</p>
+    <span class="label">Save to</span>
+    <div class="row"><output id="folder"></output><button type="button" id="choose">Change…</button></div>
+    <label class="check"><input type="checkbox" id="perGame">A folder for each game</label>
+    <label class="check"><input type="checkbox" id="autoSave">Save new captures by themselves while the app is open</label>
+    <footer><span id="version"></span><button value="done" class="main">Done</button></footer>
+  </form>
+</dialog>
+<dialog id="phone">
+  <form method="dialog">
+    <h2>Send to a phone</h2>
+    <div id="code"></div>
+    <p>Point the phone's camera at the code. The phone has to be on the same network, and this window has to stay open.</p>
+    <output id="link"></output>
+    <footer><span></span><button value="done" class="main">Done</button></footer>
+  </form>
+</dialog>
+
+<svg id="icons" aria-hidden="true">
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></symbol>
+  <symbol id="i-find" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19.5h14"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><circle cx="6.5" cy="12" r="2.6"/><circle cx="17" cy="5.8" r="2.6"/><circle cx="17" cy="18.2" r="2.6"/><path d="M8.8 10.7l5.9-3.5M8.8 13.3l5.9 3.5"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.5" cy="7" r="2.4"/><circle cx="8.5" cy="17" r="2.4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M6.5 12.5l3.7 3.7 7.3-8"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></symbol>
+</svg>
+<script type="module" src="app.js"></script>
+</body>
+</html>
