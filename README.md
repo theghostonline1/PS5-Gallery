@@ -111,9 +111,8 @@ If PS5 Gallery saves you a trip with a USB stick, you can buy me a coffee.
 
 <a href="https://buymeacoffee.com/theghostonline"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-violet.png" alt="Buy Me a Coffee" height="50"></a> <a href="https://ko-fi.com/theghostonline"><img src="https://raw.githubusercontent.com/theghostonline1/.github/main/assets/kofi-button.png" alt="Support on Ko-fi" height="50"></a>
 
-Can't donate? A star or a bug report with your firmware and your computer's
-system helps too. Discord is the quickest place to get help:
-[join here](https://discord.gg/PU9Er858Qp).
+Can't donate? A star or a bug report with your firmware and your computer's system helps too.
+Every release gets posted on Discord, and it's the quickest place to get help: [join here](https://discord.gg/PU9Er858Qp).
 
 ## Credits
 
